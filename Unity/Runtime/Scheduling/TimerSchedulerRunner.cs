@@ -23,6 +23,12 @@ namespace PschLib.Unity.Scheduling
             return scheduler.ScheduleRepeating(interval, callback, repeatCount, timeMode, overflowMode, startPaused);
         }
 
+        public TimerHandle ScheduleSequence(Sequence sequence, Action onComplete = null,
+            TimerTimeMode timeMode = TimerTimeMode.Scaled, bool startPaused = false)
+        {
+            return scheduler.ScheduleSequence(sequence, onComplete, timeMode, startPaused);
+        }
+
         public void Clear()
         {
             scheduler.Clear();

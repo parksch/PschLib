@@ -2,7 +2,7 @@ using System;
 
 namespace PschLib.Scheduling
 {
-    internal sealed class TimerEntry
+    internal class TimerEntry
     {
         private const int MaxCallbacksPerTick = 5;
 
@@ -46,13 +46,10 @@ namespace PschLib.Scheduling
             Handle = new TimerHandle(duration, startPaused, repeat, repeatCount);
         }
 
+        protected virtual void Advance(float deltaTime) => Handle.AdvanceTo(Handle.ElapsedTime + deltaTime);
+
         internal void Tick(float scaledDeltaTime, float unscaledDeltaTime)
         {
-            if (Handle.IsFinished)
-            {
-                return;
-            }
-
             if (!Handle.IsRunning)
             {
                 return;
@@ -60,9 +57,9 @@ namespace PschLib.Scheduling
 
             var deltaTime = TimeMode == TimerTimeMode.Scaled ? scaledDeltaTime : unscaledDeltaTime;
 
-            Handle.Advance(deltaTime);
+            Advance(deltaTime);
 
-            if (Handle.ElapsedTime < Handle.Duration)
+            if (!Handle.IsRunning || Handle.ElapsedTime < Handle.Duration)
             {
                 return;
             }

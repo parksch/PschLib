@@ -41,21 +41,31 @@ namespace PschLib.Scheduling
 
         public TimerHandle Schedule(float duration, Action callback = null, TimerTimeMode timeMode = TimerTimeMode.Scaled, bool startPaused = false)
         {
-            return ScheduleInternal(duration, callback, timeMode, startPaused, false, 0, TimerOverflowMode.Discard);
+            return Register(new TimerEntry(duration, timeMode, callback, startPaused, false, 0, TimerOverflowMode.Discard));
         }
 
         public TimerHandle ScheduleRepeating(float interval, Action callback = null, int repeatCount = 0,
             TimerTimeMode timeMode = TimerTimeMode.Scaled, TimerOverflowMode overflowMode = TimerOverflowMode.Discard,
             bool startPaused = false)
         {
-            return ScheduleInternal(interval, callback, timeMode, startPaused, true, repeatCount, overflowMode);
+            return Register(new TimerEntry(interval, timeMode, callback, startPaused, true, repeatCount, overflowMode));
         }
 
-        private TimerHandle ScheduleInternal(float duration, Action callback, TimerTimeMode timeMode, bool startPaused,
-            bool repeat, int repeatCount, TimerOverflowMode overflowMode)
+        /// <summary>
+        /// Schedules an independent run. The returned handle controls the entire sequence.
+        /// Cancellation or a failed step suppresses the remaining callbacks and onComplete.
+        /// </summary>
+        public TimerHandle ScheduleSequence(Sequence sequence, Action onComplete = null,
+            TimerTimeMode timeMode = TimerTimeMode.Scaled, bool startPaused = false)
         {
-            var entry = new TimerEntry(duration, timeMode, callback, startPaused, repeat, repeatCount, overflowMode);
+            if (sequence == null)
+                throw new ArgumentNullException(nameof(sequence));
 
+            return Register(sequence.CreateEntry(onComplete, timeMode, startPaused));
+        }
+
+        private TimerHandle Register(TimerEntry entry)
+        {
             if (isTicking)
             {
                 pendingEntries.Add(entry);

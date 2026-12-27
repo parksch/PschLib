@@ -9,7 +9,7 @@ UnityEngine 객체, 씬, 외부 패키지 없이 Core의 공개 API를 검증합
 2. `Window > General > Test Runner`에서 `EditMode`를 선택합니다.
 3. `EditMode` 탭에서 아래 테스트 어셈블리를 펼치고 `Run All` 또는 선택 실행합니다.
 
-- `PschLib.Runtime.Tests`: EventBus, TimerScheduler, StateMachine.
+- `PschLib.Runtime.Tests`: EventBus, TimerScheduler, Sequence, StateMachine, ManagerGroup.
 - `PschLib.GoogleSheets.Tests`: 로컬 enum의 숫자 값 유지, 기존 중첩 enum 참조, 생성 파일 저장 실패 시 복원.
 - `PschLib.Unity.UI.Tests`: 팝업 콜백 중 재진입 차단, 파괴된 팝업 정리. uGUI 설치 시 활성화됩니다.
 - `PschLib.AssetLoading.Tests`: 같은 실제 에셋에 대한 여러 캐시 항목의 언로드 보호.
@@ -26,12 +26,13 @@ UnityEngine 객체, 씬, 외부 패키지 없이 Core의 공개 API를 검증합
 | 탭 | 파일 | 검사 대상 |
 | --- | --- | --- |
 | EditMode | `Editor/EventBusTests.cs`, `Editor/StateMachineTests.cs`, `Editor/TimerSchedulerTests.cs` | Core 로직 |
+| EditMode | `Editor/SequenceTests.cs` | [Sequence](../Documentation/Sequence.md) 실행 순서·시간 초과·재사용·취소·예외 처리 |
 | EditMode | `GoogleSheet/Editor/*Tests.cs` | 시트 생성·enum·파일 복원 |
 | EditMode | `UI/Editor/PopupHostTests.cs` | 팝업 수명과 재진입 |
 | EditMode | `AssetLoading/Editor/AssetCacheTests.cs` | 캐시 소유권, UniTask 필요 |
 | PlayMode | `UnityRuntime/PlayMode/PrefabPoolTests.cs` | 반환·재사용·개수 제한·실제 파괴 |
 | PlayMode | `UnityRuntime/PlayMode/PrefabPoolManagerTests.cs` | 중복 키·잘못된 반환·Clear·Remove |
-| PlayMode | `UnityRuntime/PlayMode/TimerSchedulerRunnerTests.cs` | Update 실행·timeScale·예외·파괴 시 취소 |
+| PlayMode | `UnityRuntime/PlayMode/TimerSchedulerRunnerTests.cs` | 타이머와 시퀀스의 Update 실행·timeScale·예외·파괴 시 취소 |
 | PlayMode | `Audio/PlayMode/SoundManagerTests.cs` | 재생·소스 재사용·그룹 음량·일시정지·페이드·종료 및 재시작 |
 
 목록이 비어 있으면 Console의 컴파일 오류를 먼저 해결하고 Test Framework 설치 및 `.asmdef` 임포트를 확인합니다.

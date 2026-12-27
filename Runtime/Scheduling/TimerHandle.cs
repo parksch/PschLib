@@ -63,14 +63,14 @@ namespace PschLib.Scheduling
             return true;
         }
 
-        internal void Advance(float deltaTime)
+        internal void AdvanceTo(float elapsedTime)
         {
             if (!IsRunning)
             {
                 return;
             }
 
-            ElapsedTime += deltaTime;
+            ElapsedTime = elapsedTime;
         }
 
         internal bool FinishCycle()

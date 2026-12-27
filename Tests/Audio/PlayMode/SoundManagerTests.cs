@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using NUnit.Framework;
 using PschLib.Management;
+using PschLib.Scheduling;
 using PschLib.Unity.Audio;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -187,6 +188,32 @@ namespace PschLib.Tests.Audio
             Object.Destroy(root);
             yield return null;
             Assert.That(final.IsValid, Is.False);
+        }
+
+        [Test]
+        public void Sequence_CuesAnotherGroupAndRestoresTheLatestAmbientVolume()
+        {
+            sound.Initialize(2);
+            var clock = new TimerScheduler();
+            var ambient = sound.Play(clip, "Ambient", loop: true);
+            var source = Source;
+            SoundHandle cue = default;
+            var sequence = new Sequence()
+                .Append(() => sound.FadeGroup("Ambient", 0.25f, 0f))
+                .Delay(1f).Append(() => cue = sound.Play(clip, "UI"))
+                .Delay(2f).Append(() => cue.Stop())
+                .Append(() => sound.FadeGroup("Ambient", 1f, 0f));
+
+            var run = clock.ScheduleSequence(sequence, timeMode: TimerTimeMode.Unscaled);
+            clock.Tick(0f, 1f);
+            Assert.That(cue.IsValid, Is.True);
+            Assert.That(source.volume, Is.EqualTo(0.25f));
+            sound.SetGroupVolume("Ambient", 0.5f);
+            clock.Tick(0f, 2f);
+            Assert.That(run.IsCompleted, Is.True);
+            Assert.That(cue.IsValid, Is.False);
+            Assert.That(ambient.IsValid, Is.True);
+            Assert.That(source.volume, Is.EqualTo(0.5f));
         }
 
         [Test]

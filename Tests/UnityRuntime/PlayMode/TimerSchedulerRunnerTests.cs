@@ -72,6 +72,42 @@ namespace PschLib.Tests.UnityRuntime
         }
 
         [UnityTest]
+        public IEnumerator Sequence_UnscaledPlaybackRunsInOrderWhileGameIsPaused()
+        {
+            Time.timeScale = 0f;
+            yield return null;
+            var trace = "";
+            var sequence = new Sequence()
+                .Append(() => trace += "A")
+                .Delay(0.05f)
+                .Append(() => trace += "B");
+            var handle = runner.ScheduleSequence(sequence, () => trace += "C",
+                TimerTimeMode.Unscaled, startPaused: true);
+            yield return null;
+            Assert.That(trace, Is.Empty);
+            Assert.That(runner.Count, Is.EqualTo(1));
+            handle.Resume();
+            yield return WaitForCompletion(handle);
+            Assert.That(trace, Is.EqualTo("ABC"));
+            Assert.That(runner.Count, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator Sequence_DestroyingRunnerCancelsTheRemainingSteps()
+        {
+            var started = false;
+            var sequence = new Sequence().Append(() => started = true)
+                .Delay(60f).Append(() => Assert.Fail("Destroyed runner executed a step."));
+            var handle = runner.ScheduleSequence(sequence);
+            yield return null;
+            yield return null;
+            Assert.That(started, Is.True);
+            Object.Destroy(root);
+            yield return null;
+            Assert.That(handle.IsCancelled, Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator Clear_CancelsTimerAndSuppressesCallback()
         {
             var calls = 0;
