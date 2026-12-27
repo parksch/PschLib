@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Threading;
-#endif
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -17,14 +15,10 @@ namespace PschLib.Unity.Pooling
         private readonly Dictionary<string, PrefabPool> pools = new Dictionary<string, PrefabPool>(StringComparer.Ordinal);
         private readonly Dictionary<GameObject, PrefabPool> inUseInstancePools = new Dictionary<GameObject, PrefabPool>();
         private readonly List<GameObject> destroyedInstances = new List<GameObject>();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private readonly Dictionary<Scene, int> unexpectedDestroyCounts = new Dictionary<Scene, int>();
-#endif
+        private Dictionary<Scene, int> unexpectedDestroyCounts;
         private bool isInitialized;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private bool isDestroying;
         private bool isDestroyWarningScheduled;
-#endif
 
         public int Count => pools.Count;
 
@@ -95,9 +89,7 @@ namespace PschLib.Unity.Pooling
 
         private void OnDestroy()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             isDestroying = true;
-#endif
             RemoveDestroyedInstanceReferences();
 
             if (inUseInstancePools.Count > 0)
@@ -271,12 +263,12 @@ namespace PschLib.Unity.Pooling
             pool.RemoveTrackedObject(instance);
             NotifyDebugStateChanged();
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (expectedDestroy || isDestroying)
+            if (expectedDestroy || isDestroying || !Debug.isDebugBuild)
             {
                 return;
             }
 
+            unexpectedDestroyCounts ??= new Dictionary<Scene, int>();
             if (!unexpectedDestroyCounts.TryGetValue(scene, out var count))
             {
                 count = 0;
@@ -291,7 +283,6 @@ namespace PschLib.Unity.Pooling
 
             isDestroyWarningScheduled = true;
             _ = ReportUnexpectedDestroysAsync(destroyCancellationToken);
-#endif
         }
 
         public bool Clear(string key)
@@ -421,7 +412,6 @@ namespace PschLib.Unity.Pooling
             }
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private async Awaitable ReportUnexpectedDestroysAsync(CancellationToken cancellationToken)
         {
             try
@@ -457,7 +447,6 @@ namespace PschLib.Unity.Pooling
             string stateText = state.HasValue ? $" while {state.Value}" : string.Empty;
             Debug.LogWarning($"PrefabPoolManager removed {count} pooled object reference(s) destroyed{stateText}. Return pooled objects with PrefabPoolManager.Return instead of destroying them.", this);
         }
-#endif
 
         private void NotifyDebugStateChanged()
         {
