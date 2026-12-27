@@ -1,0 +1,11 @@
+{
+    "name": "PschLib.Unity.Audio.PlayMode.Tests",
+    "rootNamespace": "PschLib.Tests.Audio",
+    "references": ["PschLib.Runtime", "PschLib.Unity.Audio"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false,
+    "defineConstraints": ["PSCHLIB_AUDIO"],
+    "versionDefines": [
+        { "name": "com.unity.modules.audio", "expression": "", "define": "PSCHLIB_AUDIO" }
+    ]
+}

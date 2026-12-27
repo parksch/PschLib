@@ -18,6 +18,8 @@ UnityEngine 객체, 씬, 외부 패키지 없이 Core의 공개 API를 검증합
 4. `PlayMode` 탭으로 바꾸고 `PschLib.Unity.Runtime.PlayMode.Tests`를 실행합니다.
    풀링과 타이머 러너의 실제 GameObject·Update·Destroy 동작을 검사합니다.
    테스트가 필요한 객체를 직접 만들고 정리하므로 씬에 테스트용 컴포넌트를 붙일 필요가 없습니다.
+5. Unity Audio 모듈이 설치되어 있다면 `PschLib.Unity.Audio.PlayMode.Tests`도 실행합니다.
+   [SoundManager 사용법](../Documentation/SoundManager.md)에서 그룹과 재생 핸들의 수명을 확인할 수 있습니다.
 
 테스트 코드는 다음 파일에 있습니다. 메서드 이름이 Test Runner의 사례 이름으로 표시됩니다.
 
@@ -30,6 +32,7 @@ UnityEngine 객체, 씬, 외부 패키지 없이 Core의 공개 API를 검증합
 | PlayMode | `UnityRuntime/PlayMode/PrefabPoolTests.cs` | 반환·재사용·개수 제한·실제 파괴 |
 | PlayMode | `UnityRuntime/PlayMode/PrefabPoolManagerTests.cs` | 중복 키·잘못된 반환·Clear·Remove |
 | PlayMode | `UnityRuntime/PlayMode/TimerSchedulerRunnerTests.cs` | Update 실행·timeScale·예외·파괴 시 취소 |
+| PlayMode | `Audio/PlayMode/SoundManagerTests.cs` | 재생·소스 재사용·그룹 음량·일시정지·페이드·종료 및 재시작 |
 
 목록이 비어 있으면 Console의 컴파일 오류를 먼저 해결하고 Test Framework 설치 및 `.asmdef` 임포트를 확인합니다.
 UniTask가 없는 현재 프로젝트에서는 `PschLib.AssetLoading.Tests` 9개가 표시되지 않는 것이 정상입니다.

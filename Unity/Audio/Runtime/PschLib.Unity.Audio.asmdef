@@ -1,0 +1,9 @@
+{
+    "name": "PschLib.Unity.Audio",
+    "rootNamespace": "PschLib.Unity.Audio",
+    "references": ["PschLib.Runtime"],
+    "defineConstraints": ["PSCHLIB_AUDIO"],
+    "versionDefines": [
+        { "name": "com.unity.modules.audio", "expression": "", "define": "PSCHLIB_AUDIO" }
+    ]
+}
